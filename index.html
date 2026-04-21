@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aion-IA Decision Engine</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0a0a0f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  width: 420px;
+}
+
+h1 {
+  text-align: center;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.sub {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.6;
+  margin-bottom: 40px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.label-group {
+  font-size: 15px;
+}
+
+.toggle {
+  width: 64px;
+  height: 32px;
+  background: #2a2a2a;
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.toggle::after {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  transition: 0.3s;
+}
+
+.toggle.active {
+  background: #4cd964;
+}
+
+.toggle.active::after {
+  transform: translateX(30px);
+}
+
+.state-text {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.result {
+  margin-top: 35px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cta {
+  margin-top: 20px;
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.warning {
+  color: #ff4d4d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Set Your Constraints</h1>
+  <div class="sub">We’ll show you the reality.</div>
+
+  <!-- SPEED -->
+  <div class="row">
+    <div class="label-group">
+      Speed
+      <div class="state-text" id="speedText">Slow</div>
+    </div>
+    <div class="toggle" id="speedToggle"></div>
+  </div>
+
+  <!-- QUALITY -->
+  <div class="row">
+    <div class="label-group">
+      Quality
+      <div class="state-text" id="qualityText">Bad</div>
+    </div>
+    <div class="toggle" id="qualityToggle"></div>
+  </div>
+
+  <!-- COST -->
+  <div class="row">
+    <div class="label-group">
+      Cost
+      <div class="state-text" id="costText">Cheap</div>
+    </div>
+    <div class="toggle" id="costToggle"></div>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const state = {
+  speed: "slow",
+  quality: "bad",
+  cost: "cheap"
+};
+
+function updateUI() {
+  // Speed
+  document.getElementById("speedToggle").classList.toggle("active", state.speed === "fast");
+  document.getElementById("speedText").innerText = state.speed === "fast" ? "Fast" : "Slow";
+
+  // Quality
+  document.getElementById("qualityToggle").classList.toggle("active", state.quality === "good");
+  document.getElementById("qualityText").innerText = state.quality === "good" ? "Good" : "Bad";
+
+  // Cost
+  document.getElementById("costToggle").classList.toggle("active", state.cost === "expensive");
+  document.getElementById("costText").innerText = state.cost === "expensive" ? "Expensive" : "Cheap";
+
+  evaluate();
+}
+
+document.getElementById("speedToggle").onclick = () => {
+  state.speed = state.speed === "fast" ? "slow" : "fast";
+  enforceConstraints("speed");
+  updateUI();
+};
+
+document.getElementById("qualityToggle").onclick = () => {
+  state.quality = state.quality === "good" ? "bad" : "good";
+  enforceConstraints("quality");
+  updateUI();
+};
+
+document.getElementById("costToggle").onclick = () => {
+  state.cost = state.cost === "expensive" ? "cheap" : "expensive";
+  enforceConstraints("cost");
+  updateUI();
+};
+
+function enforceConstraints(changed) {
+  const { speed, quality, cost } = state;
+
+  // Fast + Good => Expensive
+  if (speed === "fast" && quality === "good") {
+    state.cost = "expensive";
+  }
+
+  // Fast + Cheap => Bad
+  if (speed === "fast" && cost === "cheap") {
+    state.quality = "bad";
+  }
+
+  // Good + Cheap => Slow
+  if (quality === "good" && cost === "cheap") {
+    state.speed = "slow";
+  }
+}
+
+function evaluate() {
+  const result = document.getElementById("result");
+
+  if (state.speed === "fast" && state.quality === "good" && state.cost === "expensive") {
+    result.innerHTML = `
+      <strong>Aion-IA is built for this exact requirement.</strong><br><br>
+      Redirecting...
+    `;
+    setTimeout(() => {
+      window.location.href = "https://www.aion-ia.in";
+    }, 1500);
+    return;
+  }
+
+  result.innerHTML = `
+    <div class="warning">
+      ${state.speed.toUpperCase()} • ${state.quality.toUpperCase()} • ${state.cost.toUpperCase()}<br><br>
+      You’ve chosen a constrained system.<br>
+      Trade-offs are enforced.
+    </div>
+
+    <a href="https://www.aion-ia.in" target="_blank" class="cta">
+      Still want better →
+    </a>
+  `;
+}
+
+// Init
+updateUI();
+</script>
+
+</body>
+</html>
